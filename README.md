@@ -62,6 +62,10 @@ The weights (50/25/25) and the cutoffs (60 minutes, 10 setbacks) are my own assu
 
 ## Example result
 
+Here is an example PCB I designed for the first trial session. It was quite a fascinating process, as I also picked up a bit of knowledge on PCB design.
+
+
+
 I recorded two sessions on a small board with 12 parts.
 
 | | Session A | Session B |
