@@ -86,9 +86,10 @@ Session A is a real session. Session B was acted out on purpose to look messy, s
 - KiCad only.
 - Runs entirely on a local computer. 
 
+## Currently...
+- I have asked some fellow engineers to design more elaborate PCBs and have those sessions recorded. In other words, I am manually collecting training data.
+- The next step is to train a small machine learning model on those sessions (one caveat: the current sample is very small)
+  
 ## Possible next steps
-
-- Record sessions from more designers and compare the score against an independent rating of how clean each session was.
-- Train a small machine learning model on those sessions, with leave-one-out evaluation and an honest statement of the small sample.
 - Run the DRC step in the cloud so users only need the recorder installed.
 - Skip duplicate snapshots, and test on Windows and Linux.
