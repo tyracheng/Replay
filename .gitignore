@@ -1,0 +1,8 @@
+__pycache__/
+output/
+out.json
+snapshots/
+reports/
+results.csv
+*.kicad_prl
+.DS_Store

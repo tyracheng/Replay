@@ -1,0 +1,67 @@
+<html>
+    <body>
+        <h1> Replay: scoring how a PCB was designed </h1>
+        <p> Replay records a KiCad design session, runs KiCad's design rule check on every save, and turns the history into a score. </p>
+
+        <div style="display:flex; gap:16px">
+            <div style="flex:1; border:1px solid hsl(0, 0%, 80%); padding:12px">
+                <h2 style="margin:0">Session A</h2>
+                <p style="margin:0 0 8px 0; color:#666">Steady progress</p>
+                <img src="firstPCB.png" style = "width:100%; height:320px; object-fit:contain">
+                <table style="width:100%; margin-top:8px">
+                    <tr><td>Saves</td><td style="text-align:right">8</td></tr> 
+                    <!-- table row and table data -->
+                    <tr><td>Session length</td><td style="text-align:right">53.5 min</td></tr>
+                    <tr><td>Errors at end</td><td style="text-align:right">9</td></tr>
+                    <tr><td>Time to zero errors</td><td style="text-align:right">never reached</td></tr>
+                    <tr><td>Setbacks</td><td style="text-align:right">0</td></tr>
+                </table>
+
+                <div style="background:#e6f1fb; text-align:center; padding:8px; margin-top:10px">
+                    <div style="font-size:14px">Score</div>
+                    <div style="font-size:28px">62.5 / 100</div>
+                </div>
+            </div>
+
+            <div style="flex:1; border:1px solid #ccc; padding:12px">
+                <h2 style="margin:0">Session B</h2>
+                <p style="margin:0 0 8px 0; color:#666">Messy, late fixes (acted out)</p>
+
+                <img src="secondPCB.png" style="width:100%; height:320px; object-fit:contain">
+
+                <table style="width:100%; margin-top:8px">
+                    <tr><td>Saves</td><td style="text-align:right">11</td></tr>
+                    <tr><td>Session length</td><td style="text-align:right">14.2 min</td></tr>
+                    <tr><td>Errors at end</td><td style="text-align:right">80</td></tr>
+                    <tr><td>Time to zero errors</td><td style="text-align:right">never reached</td></tr>
+                    <tr><td>Setbacks</td><td style="text-align:right">4</td></tr>
+                </table>
+
+                <div style="background:#e6f1fb; text-align:center; padding:8px; margin-top:10px">
+                    <div style="font-size:14px">Score</div>
+                    <div style="font-size:28px">15.0 / 100</div>
+                </div>
+            </div>
+
+        </div>
+
+        <h2>How the score works</h2>
+        <ul>
+            <li>Correctness (50%): how much the error count dropped from the first save to the last.</li>
+            <li>Speed (25%): how quickly the design reached zero errors. 60 minutes or more earns no speed points.</li>
+            <li>Steadiness (25%): fewer setbacks is better. 10 or more setbacks earns none.</li>
+            <li>Errors are DRC violations plus unconnected items. The weights and cutoffs are my own assumptions
+            and are not validated.</li>
+        </ul>
+
+        <h2>Limits</h2>
+        <ul>
+            <li>Only a few sessions, so no claim that the score predicts skill.</li>
+            <li>Session B was acted out, not a real designer's session.</li>
+            <li>Tested on macOS with KiCad 10 only.</li>
+            <li>Counts errors only. It does not judge whether the design is good.</li>
+            <li>The score uses the first save as its baseline, so a session that starts from an empty board is judged against a low starting error count.</li>
+        </ul>
+
+    </body>
+</html>
