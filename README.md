@@ -1,2 +1,94 @@
 # Replay
-A prototype of a PCB design assessment tool
+A prototype of a PCB design assessment tool. 
+
+Replay scores how a PCB was designed instead of just whether the final board is correct.
+
+Checking a finished design for errors is a solved problem. Replay looks at the history instead: it records a KiCad design session as timestamped snapshots, runs KiCad's design rule check (DRC) on every snapshot, and turns the resulting error counts into a few simple metrics and a score.
+
+This is a prototype built by me as a small experiment rather than a validated assessment tool.
+
+## What it does
+
+1. **Record.** `record.py` watches a KiCad project folder. Every time the board file is saved, it copies the board into a `snapshots/` folder with a timestamp in the name.
+2. **Check.** `analyzer.py` runs `kicad-cli pcb drc` on every snapshot, saves each DRC report as JSON, and writes `results.csv` with the number of violations and unconnected items at each save.
+3. **Measure.** `metrics.py` reads `results.csv` and computes: number of saves, session length, errors at the end, minutes until zero errors (if it ever got there), setbacks (saves where the error count went up), and a score.
+4. **Report.** `report.py` draws an errors-over-time chart for each session and writes a web page comparing two sessions side by side.
+
+## Requirements
+
+- Python 3
+- KiCad 10 (the `kicad-cli` tool comes with it)
+- Python packages: `watchdog` and `matplotlib`
+
+```
+pip install watchdog matplotlib
+```
+
+If `kicad-cli` is not on your PATH, the analyzer looks in the usual install location for macOS, Windows, and Linux. You can also point to it directly:
+
+```
+export KICAD_CLI="/full/path/to/kicad-cli"
+```
+
+## How to run it
+
+Replace the paths with your own KiCad project folders.
+
+```
+# 1. Start recording, then design and save in KiCad as usual
+python3 record.py "/path/to/your/kicad/project"
+
+# 2. After the session, check every snapshot
+python3 analyzer.py "/path/to/your/kicad/project"
+
+# 3. See the numbers for one session
+python3 metrics.py "/path/to/your/kicad/project"
+
+# 4. Compare two sessions in a web page (written to Replay/output/report.html)
+python3 report.py "/path/to/session_A" "/path/to/session_B"
+```
+
+## How the score works
+
+The score is out of 100 and has three parts. "Errors" means DRC violations plus unconnected items.
+
+| Part | Weight | What it measures |
+|---|---|---|
+| Correctness | 50% | How much the error count dropped between the first save and the last. A session that ends with more errors than it started with gets 0 here. |
+| Speed | 25% | How quickly the design reached zero errors. Reaching it at the start earns full points, 60 minutes or more earns none, and never reaching it earns none. |
+| Steadiness | 25% | Fewer setbacks is better. 10 or more setbacks earns none. |
+
+The weights (50/25/25) and the cutoffs (60 minutes, 10 setbacks) are my own assumptions. I have not tested them against any outside measure of design skill.
+
+## Example result
+
+I recorded two sessions on a small board with 12 parts.
+
+| | Session A | Session B |
+|---|---|---|
+| Description | Steady progress | Messy, late fixes (acted out) |
+| Saves | 8 | 11 |
+| Session length | 53.5 min | 14.2 min |
+| Errors at end | 9 | 80 |
+| Time to zero errors | never reached | never reached |
+| Setbacks | 0 | 4 |
+| Score | 62.5 | 15.0 |
+
+Session A is a real session. Session B was acted out on purpose to look messy, so the gap between the scores only shows that the score responds to the difference I created. It says nothing about real designers.
+
+## Limits
+
+- Very small sample: two sessions, one designer. The score is not shown to predict anything about design skill.
+- Session B was acted out, not a real designer's session.
+- The score uses the first save as its baseline. A session that starts from an empty board is judged against a low starting error count, so errors can rise as parts are placed. This is a real weakness of the current approach.
+- It counts errors only. It does not judge whether a design is good, efficient, or manufacturable.
+- Tested on macOS with KiCad 10 only. The recorder and the `kicad-cli` search paths for Windows and Linux are written but not tested.
+- KiCad only.
+- Runs entirely on a local computer. 
+
+## Possible next steps
+
+- Record sessions from more designers and compare the score against an independent rating of how clean each session was.
+- Train a small machine learning model on those sessions, with leave-one-out evaluation and an honest statement of the small sample.
+- Run the DRC step in the cloud so users only need the recorder installed.
+- Skip duplicate snapshots, and test on Windows and Linux.
