@@ -84,7 +84,10 @@ I recorded two sessions on a small board with 12 parts.
 Session A is a real session. Session B was acted out on purpose to look messy, so the gap between the scores only shows that the score responds to the difference I created. It says nothing about real designers.
 
 ## Limits
-
+- The score only counts DRC errors, so deleting the board scores about 100 (reward hacking).
+  Planned fix: a completeness term (parts placed vs. parts in the schematic), multiplied into the score.
+- Score weights (50/25/25) are untuned guesses; the plan is to learn them from expert-rated sessions.
+- Divides by zero if the first snapshot has 0 errors; DRC return codes are not checked yet.
 - Very small sample: two sessions, one designer. The score is not shown to predict anything about design skill.
 - Session B was acted out, not a real designer's session.
 - The score uses the first save as its baseline. A session that starts from an empty board is judged against a low starting error count, so errors can rise as parts are placed. This is a real weakness of the current approach.
