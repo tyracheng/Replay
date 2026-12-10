@@ -83,7 +83,7 @@ I recorded two sessions on a small board with 12 parts.
 
 Session A is a real session. Session B was acted out on purpose to look messy, so the gap between the scores only shows that the score responds to the difference I created. It says nothing about real designers.
 
-## Limits
+## Current limitations
 - The score only counts DRC errors, so deleting the board scores about 100 (reward hacking).
   Planned fix: a completeness term (parts placed vs. parts in the schematic), multiplied into the score.
 - Score weights (50/25/25) are untuned guesses; the plan is to learn them from expert-rated sessions.
@@ -93,10 +93,14 @@ Session A is a real session. Session B was acted out on purpose to look messy, s
 - The score uses the first save as its baseline. A session that starts from an empty board is judged against a low starting error count, so errors can rise as parts are placed. This is a real weakness of the current approach.
 - It counts errors only. It does not judge whether a design is good, efficient, or manufacturable.
 - Tested on macOS with KiCad 10 only. The recorder and the `kicad-cli` search paths for Windows and Linux are written but not tested.
-- KiCad only.
+- Progress is only captured when the user saves. With a single save, the score is meaningless
+  (first and final snapshots are the same, and zero errors causes a divide-by-zero), and with
+  infrequent saves, mistakes made between saves are invisible, so steadiness is overestimated.
+  Planned fix: also take timed snapshots (e.g. every 30 seconds) and mark sessions with fewer
+  than a minimum number of snapshots as "insufficient data" instead of scoring them.
 - Runs entirely on a local computer. 
 
-## Currently...
+## What I'm currently working on
 - I have asked some fellow engineers to design more elaborate PCBs and have those sessions recorded. In other words, I am manually collecting training data.
 - The next step is to train a small machine learning model on those sessions (one caveat: the current sample is very small)
   
